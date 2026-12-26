@@ -1,0 +1,6 @@
+{
+  "name": "KasKu",
+  "description": "KasKu — Pengelola Keuangan pribadi & buku kas modern dengan pencatatan pemasukan, pengeluaran, transfer dompet, anggaran bulanan, dan grafik laporan tersinkronisasi cloud.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and display preferences for KasKu.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string", "description": "User display name (0..100 chars)." },
+        "email": { "type": "string", "description": "User email address (owner-only PII, 0..150 chars)." },
+        "currency": { "type": "string", "enum": ["IDR"], "description": "Currency code (IDR)." },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"], "description": "App appearance preference." },
+        "balanceHidden": { "type": "boolean", "description": "Whether total balance is masked in the UI." },
+        "seededDefaults": { "type": "boolean", "description": "Whether default wallets and categories have been created." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last update timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["displayName", "email", "currency", "themeMode", "balanceHidden", "seededDefaults", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "A cashbook, bank account, or e-wallet belonging to the user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Wallet display name (1..60 chars)." },
+        "type": { "type": "string", "enum": ["CASH", "BANK", "EWALLET", "SAVINGS", "BUSINESS"], "description": "Wallet account type." },
+        "initialBalance": { "type": "integer", "description": "Opening balance in Rupiah (0..100000000000)." },
+        "colorHex": { "type": "string", "description": "Hex color code (#RRGGBB)." },
+        "iconKey": { "type": "string", "description": "Logical icon identifier (1..40 chars)." },
+        "archived": { "type": "boolean", "description": "Whether the wallet is archived." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last update timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["name", "type", "initialBalance", "colorHex", "iconKey", "archived", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Income or expense category owned by the user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Category name (1..50 chars)." },
+        "type": { "type": "string", "enum": ["INCOME", "EXPENSE"], "description": "Transaction flow direction." },
+        "iconKey": { "type": "string", "description": "Logical icon identifier (1..40 chars)." },
+        "colorHex": { "type": "string", "description": "Hex color code (#RRGGBB)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last update timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["name", "type", "iconKey", "colorHex", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Single income, expense, or wallet transfer ledger record.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["INCOME", "EXPENSE", "TRANSFER"], "description": "Transaction type." },
+        "amount": { "type": "integer", "description": "Amount in Rupiah (1..100000000000)." },
+        "walletId": { "type": "string", "description": "Source wallet document ID." },
+        "toWalletId": { "type": "string", "description": "Optional destination wallet ID for TRANSFER." },
+        "walletName": { "type": "string", "description": "Denormalized source wallet name." },
+        "toWalletName": { "type": "string", "description": "Optional denormalized destination wallet name." },
+        "categoryId": { "type": "string", "description": "Optional category document ID for INCOME/EXPENSE." },
+        "categoryName": { "type": "string", "description": "Denormalized category name." },
+        "note": { "type": "string", "description": "Optional transaction memo (0..200 chars)." },
+        "transactionDateMillis": { "type": "integer", "description": "User-selected transaction date in epoch milliseconds." },
+        "yearMonth": { "type": "string", "description": "Month key in YYYY-MM format." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last update timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["type", "amount", "walletId", "walletName", "categoryName", "note", "transactionDateMillis", "yearMonth", "createdAt", "updatedAt"]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Monthly spending cap for a specific expense category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "description": "Expense category document ID." },
+        "categoryName": { "type": "string", "description": "Denormalized category name." },
+        "yearMonth": { "type": "string", "description": "Budget month in YYYY-MM format." },
+        "limitAmount": { "type": "integer", "description": "Monthly budget limit in Rupiah (1..100000000000)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server last update timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["categoryId", "categoryName", "yearMonth", "limitAmount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and synced preferences."
+    },
+    "/users/{userId}/wallets/{walletId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "User cashbooks, bank accounts, and e-wallets."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "User custom and starter transaction categories."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User income, expense, and wallet transfer records."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "User monthly expense category budgets."
+    }
+  }
+}
