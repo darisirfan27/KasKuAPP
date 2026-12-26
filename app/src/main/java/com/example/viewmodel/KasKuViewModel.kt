@@ -296,6 +296,81 @@ class KasKuViewModel(
         }
     }
 
+    fun importBundledSpreadsheet(context: android.content.Context) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            try {
+                val raw = com.example.data.SpreadsheetImporter.loadBundledCsv(context)
+                val parsed = com.example.data.SpreadsheetImporter.parseCsv(raw)
+                val result = repository.importSpreadsheetData(currentUserId, parsed)
+                result.onSuccess { count ->
+                    _selectedMonth.value = parsed.transactions.maxByOrNull { it.transactionDateMillis }?.yearMonth ?: _selectedMonth.value
+                    _events.tryEmit("Berhasil mengimpor $count transaksi & ${parsed.wallets.size} dompet dari KasKu Database Keuangan.")
+                }.onFailure { err ->
+                    _events.tryEmit(err.localizedMessage ?: "Gagal mengimpor data spreadsheet.")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.tryEmit(e.localizedMessage ?: "Gagal membaca file spreadsheet bawaan.")
+            } finally {
+                _isBusy.value = false
+            }
+        }
+    }
+
+    fun importSpreadsheetFromUri(context: android.content.Context, uri: android.net.Uri) {
+        viewModelScope.launch {
+            _isBusy.value = true
+            try {
+                val raw = com.example.data.SpreadsheetImporter.readUriCsv(context, uri)
+                val parsed = com.example.data.SpreadsheetImporter.parseCsv(raw)
+                val result = repository.importSpreadsheetData(currentUserId, parsed)
+                result.onSuccess { count ->
+                    _selectedMonth.value = parsed.transactions.maxByOrNull { it.transactionDateMillis }?.yearMonth ?: _selectedMonth.value
+                    val skippedNote = if (parsed.skippedRows > 0) " (${parsed.skippedRows} baris dilewati)" else ""
+                    _events.tryEmit("Berhasil mengimpor $count transaksi dari file CSV$skippedNote.")
+                }.onFailure { err ->
+                    _events.tryEmit(err.localizedMessage ?: "Gagal mengimpor file CSV.")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.tryEmit(e.localizedMessage ?: "Format file CSV tidak valid.")
+            } finally {
+                _isBusy.value = false
+            }
+        }
+    }
+
+    fun syncSpreadsheetFromUrl(url: String) {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) {
+            _events.tryEmit("Masukkan link Google Sheets terlebih dahulu.")
+            return
+        }
+        viewModelScope.launch {
+            _isBusy.value = true
+            try {
+                val raw = com.example.data.SpreadsheetImporter.fetchUrlCsv(trimmed)
+                val parsed = com.example.data.SpreadsheetImporter.parseCsv(raw)
+                val result = repository.importSpreadsheetData(currentUserId, parsed, spreadsheetUrl = trimmed)
+                result.onSuccess { count ->
+                    _selectedMonth.value = parsed.transactions.maxByOrNull { it.transactionDateMillis }?.yearMonth ?: _selectedMonth.value
+                    _events.tryEmit("Tersinkronisasi! $count transaksi dimuat dari link Spreadsheet.")
+                }.onFailure { err ->
+                    _events.tryEmit(err.localizedMessage ?: "Gagal menyimpan data spreadsheet.")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _events.tryEmit(e.localizedMessage ?: "Gagal terhubung ke link Spreadsheet.")
+            } finally {
+                _isBusy.value = false
+            }
+        }
+    }
+
     fun saveTransaction(
         existingId: String?,
         type: TransactionType,

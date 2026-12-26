@@ -200,7 +200,8 @@ class KasKuRepository(
     suspend fun updatePreferences(
         userId: String,
         themeMode: ThemeMode? = null,
-        balanceHidden: Boolean? = null
+        balanceHidden: Boolean? = null,
+        spreadsheetUrl: String? = null
     ): Result<Unit> {
         val path = "users/$userId"
         return try {
@@ -210,6 +211,7 @@ class KasKuRepository(
             )
             if (themeMode != null) updates["themeMode"] = themeMode.name
             if (balanceHidden != null) updates["balanceHidden"] = balanceHidden
+            if (spreadsheetUrl != null) updates["spreadsheetUrl"] = spreadsheetUrl.trim().take(500)
             userDoc(uid).update(updates).await()
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -410,6 +412,8 @@ class KasKuRepository(
 
             if (existingId.isNullOrBlank()) {
                 basePayload["createdAt"] = FieldValue.serverTimestamp()
+                val recorderEmail = auth.currentUser?.email?.trim()?.take(150)
+                if (!recorderEmail.isNullOrBlank()) basePayload["recordedBy"] = recorderEmail
                 if (safeToWalletId != null) basePayload["toWalletId"] = safeToWalletId
                 if (safeToWalletName != null) basePayload["toWalletName"] = safeToWalletName
                 if (safeCategoryId != null) basePayload["categoryId"] = safeCategoryId
@@ -430,6 +434,140 @@ class KasKuRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, if (existingId.isNullOrBlank()) OperationType.CREATE else OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun importSpreadsheetData(
+        userId: String,
+        parsed: ParsedSpreadsheet,
+        spreadsheetUrl: String? = null
+    ): Result<Int> {
+        val path = "users/$userId/transactions"
+        return try {
+            val uid = requireUserId(userId)
+
+            // Fetch existing IDs so we preserve customized wallet/category names and immutable createdAt on re-sync
+            val existingWallets = walletsCol(uid).get().await().documents.associate { it.id to (it.getString("name") ?: "") }
+            val existingCategories = categoriesCol(uid).get().await().documents.associate { it.id to (it.getString("name") ?: "") }
+            val existingTxIds = transactionsCol(uid).get().await().documents.map { it.id }.toSet()
+
+            val walletNames = mutableMapOf<String, String>()
+            val categoryNames = mutableMapOf<String, String>()
+            walletNames.putAll(existingWallets)
+            categoryNames.putAll(existingCategories)
+
+            data class BatchOp(val apply: (com.google.firebase.firestore.WriteBatch) -> Unit)
+            val ops = mutableListOf<BatchOp>()
+
+            parsed.wallets.forEach { w ->
+                if (w.id !in existingWallets) {
+                    walletNames[w.id] = w.name
+                    val ref = walletsCol(uid).document(w.id)
+                    ops.add(BatchOp { batch ->
+                        batch.set(
+                            ref,
+                            mapOf(
+                                "name" to w.name.take(60),
+                                "type" to w.type.name,
+                                "initialBalance" to 0L,
+                                "colorHex" to w.colorHex,
+                                "iconKey" to w.iconKey.take(40),
+                                "archived" to false,
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        )
+                    })
+                }
+            }
+
+            parsed.categories.forEach { c ->
+                if (c.id !in existingCategories) {
+                    categoryNames[c.id] = c.name
+                    val ref = categoriesCol(uid).document(c.id)
+                    ops.add(BatchOp { batch ->
+                        batch.set(
+                            ref,
+                            mapOf(
+                                "name" to c.name.take(50),
+                                "type" to c.type.name,
+                                "iconKey" to c.iconKey.take(40),
+                                "colorHex" to c.colorHex,
+                                "createdAt" to FieldValue.serverTimestamp(),
+                                "updatedAt" to FieldValue.serverTimestamp()
+                            )
+                        )
+                    })
+                }
+            }
+
+            parsed.transactions.forEach { tx ->
+                val wName = (walletNames[tx.walletId] ?: tx.walletId).take(60)
+                val toWName = tx.toWalletId?.let { (walletNames[it] ?: it).take(60) }
+                val catName = if (tx.type == TransactionType.TRANSFER) {
+                    "Transfer"
+                } else {
+                    (tx.categoryId?.let { categoryNames[it] } ?: tx.type.label).take(60)
+                }
+                val ref = transactionsCol(uid).document(tx.id)
+                val isUpdate = tx.id in existingTxIds
+
+                ops.add(BatchOp { batch ->
+                    val payload = mutableMapOf<String, Any?>(
+                        "type" to tx.type.name,
+                        "amount" to tx.amount.coerceAtLeast(1L),
+                        "walletId" to tx.walletId,
+                        "walletName" to wName,
+                        "categoryName" to catName,
+                        "note" to tx.note.take(200),
+                        "transactionDateMillis" to tx.transactionDateMillis,
+                        "yearMonth" to tx.yearMonth,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                    if (isUpdate) {
+                        payload["toWalletId"] = tx.toWalletId ?: FieldValue.delete()
+                        payload["toWalletName"] = toWName ?: FieldValue.delete()
+                        payload["categoryId"] = tx.categoryId ?: FieldValue.delete()
+                        payload["recordedBy"] = tx.recordedBy ?: FieldValue.delete()
+                        @Suppress("UNCHECKED_CAST")
+                        batch.update(ref, payload.filterValues { it != null } as Map<String, Any>)
+                    } else {
+                        payload["createdAt"] = FieldValue.serverTimestamp()
+                        if (tx.toWalletId != null) payload["toWalletId"] = tx.toWalletId
+                        if (toWName != null) payload["toWalletName"] = toWName
+                        if (tx.categoryId != null) payload["categoryId"] = tx.categoryId
+                        if (tx.recordedBy != null) payload["recordedBy"] = tx.recordedBy
+                        @Suppress("UNCHECKED_CAST")
+                        batch.set(ref, payload.filterValues { it != null } as Map<String, Any>)
+                    }
+                })
+            }
+
+            if (!spreadsheetUrl.isNullOrBlank()) {
+                val userRef = userDoc(uid)
+                ops.add(BatchOp { batch ->
+                    batch.update(
+                        userRef,
+                        mapOf(
+                            "spreadsheetUrl" to spreadsheetUrl.trim().take(500),
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                })
+            }
+
+            ops.chunked(400).forEach { chunk ->
+                val batch = db.batch()
+                chunk.forEach { it.apply(batch) }
+                batch.commit().await()
+            }
+
+            Result.success(parsed.transactions.size)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
             Result.failure(e)
         }
     }

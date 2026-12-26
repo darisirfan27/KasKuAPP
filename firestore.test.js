@@ -343,3 +343,63 @@ test("Budgets CRUD and validation", async () => {
     })
   );
 });
+
+test("Spreadsheet import payloads with custom IDs, recordedBy, and spreadsheetUrl succeed", async () => {
+  const aliceDb = getDb(testEnv.authenticatedContext(ALICE_UID));
+  const created = new Date(Date.now() - 5000);
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).set({
+      displayName: "Irfan",
+      email: "darisirfan87@gmail.com",
+      currency: "IDR",
+      themeMode: "SYSTEM",
+      balanceHidden: false,
+      seededDefaults: true,
+      spreadsheetUrl: "https://docs.google.com/spreadsheets/d/abc123/edit",
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("wallets").doc("wal-1798008080788-jfxr").set({
+      name: "Bank Utama",
+      type: "BANK",
+      initialBalance: 0,
+      colorHex: "#26658C",
+      iconKey: "account_balance",
+      archived: false,
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("categories").doc("cat-1798093927614-fyt7").set({
+      name: "Kebutuhan & Motor",
+      type: "EXPENSE",
+      iconKey: "shopping_bag",
+      colorHex: "#2D6B73",
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+
+  await assertSucceeds(
+    aliceDb.collection("users").doc(ALICE_UID).collection("transactions").doc("tx-1798012310301-t3qz1").set({
+      type: "EXPENSE",
+      amount: 2500000,
+      walletId: "wal-1798008080788-jfxr",
+      walletName: "Bank Utama",
+      categoryId: "cat-hunian",
+      categoryName: "Hunian",
+      note: "Cicilan Rumah",
+      recordedBy: "daristresna08@gmail.com",
+      transactionDateMillis: Date.now() - 5000,
+      yearMonth: "2026-12",
+      createdAt: created,
+      updatedAt: created,
+    })
+  );
+});

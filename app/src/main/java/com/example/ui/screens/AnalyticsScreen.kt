@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,214 +75,168 @@ fun AnalyticsScreen(
     var breakdownType by remember { mutableIntStateOf(0) } // 0 = Expense, 1 = Income
     val kasKu = LocalKasKuColors.current
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 12.dp, bottom = 104.dp, start = 20.dp, end = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Analisis",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                MonthSwitcherPill(
-                    yearMonth = data.selectedMonth,
-                    onPrev = onPrevMonth,
-                    onNext = onNextMonth
-                )
-            }
-        }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isWide = maxWidth >= 720.dp
+        val activeBreakdownList = if (breakdownType == 0) data.expenseBreakdown else data.incomeBreakdown
+        val activeBreakdownTotal = if (breakdownType == 0) data.monthExpense else data.monthIncome
 
-        item {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    modifier = Modifier.testTag("analytics_tab_report")
-                ) {
-                    Text("Laporan")
-                }
-                SegmentedButton(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    modifier = Modifier.testTag("analytics_tab_budget")
-                ) {
-                    Text("Anggaran")
-                }
-            }
-        }
-
-        if (selectedTab == 0) {
-            // Net Cashflow Summary
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = 12.dp, bottom = 104.dp, start = 20.dp, end = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             item {
-                val net = data.monthIncome - data.monthExpense
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, kasKu.cardBorder),
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "Arus Kas Bersih",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = formatRupiah(net, showSign = true, masked = data.balanceHidden),
-                                    style = MoneyHeadlineStyle,
-                                    color = if (net >= 0) kasKu.income else kasKu.expense
-                                )
-                            }
-                            Surface(
-                                shape = CircleShape,
-                                color = if (data.savingsRatePercent >= 0) kasKu.incomeSoft else kasKu.expenseSoft
-                            ) {
-                                Text(
-                                    text = "Rasio Tabung ${data.savingsRatePercent}%",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (data.savingsRatePercent >= 0) kasKu.income else kasKu.expense,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                )
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            MetricBox(
-                                label = "Total Masuk",
-                                amount = data.monthIncome,
-                                color = kasKu.income,
-                                bg = kasKu.incomeSoft,
-                                masked = data.balanceHidden,
-                                modifier = Modifier.weight(1f)
-                            )
-                            MetricBox(
-                                label = "Total Keluar",
-                                amount = data.monthExpense,
-                                color = kasKu.expense,
-                                bg = kasKu.expenseSoft,
-                                masked = data.balanceHidden,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // 6-Month Bar Chart
-            item {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, kasKu.cardBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    SixMonthCashflowChart(
-                        points = data.sixMonthTrend,
-                        modifier = Modifier.padding(18.dp)
+                    Text(
+                        text = "Analisis",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    MonthSwitcherPill(
+                        yearMonth = data.selectedMonth,
+                        onPrev = onPrevMonth,
+                        onNext = onNextMonth
                     )
                 }
             }
 
-            // Donut Breakdown
             item {
-                val activeList = if (breakdownType == 0) data.expenseBreakdown else data.incomeBreakdown
-                val activeTotal = if (breakdownType == 0) data.monthExpense else data.monthIncome
-
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, kasKu.cardBorder),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    SegmentedButton(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                        modifier = Modifier.testTag("analytics_tab_report")
                     ) {
-                        Text(
-                            text = "Distribusi Kategori",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            SegmentedButton(
-                                selected = breakdownType == 0,
-                                onClick = { breakdownType = 0 },
-                                shape = SegmentedButtonDefaults.itemShape(0, 2)
-                            ) {
-                                Text(CategoryType.EXPENSE.label)
-                            }
-                            SegmentedButton(
-                                selected = breakdownType == 1,
-                                onClick = { breakdownType = 1 },
-                                shape = SegmentedButtonDefaults.itemShape(1, 2)
-                            ) {
-                                Text(CategoryType.INCOME.label)
-                            }
-                        }
-
-                        if (activeList.isEmpty()) {
-                            Text(
-                                text = "Belum ada data ${if (breakdownType == 0) "pengeluaran" else "pemasukan"} pada bulan ini.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 12.dp)
-                            )
-                        } else {
-                            CategoryDonutChart(
-                                items = activeList,
-                                totalAmount = activeTotal,
-                                centerLabel = if (breakdownType == 0) "Keluar" else "Masuk",
-                                balanceHidden = data.balanceHidden
-                            )
-                        }
+                        Text("Laporan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    SegmentedButton(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                        modifier = Modifier.testTag("analytics_tab_budget")
+                    ) {
+                        Text("Anggaran", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
 
-            // Detailed Category List
-            val listToShow = if (breakdownType == 0) data.expenseBreakdown else data.incomeBreakdown
-            items(listToShow, key = { "bd_${breakdownType}_${it.categoryId}" }) { item ->
-                BreakdownDetailRow(item = item, balanceHidden = data.balanceHidden)
-            }
+            if (selectedTab == 0) {
+                if (isWide) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(20.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                NetCashflowSummaryCard(data = data)
+                                Surface(
+                                    shape = RoundedCornerShape(22.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, kasKu.cardBorder),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    SixMonthCashflowChart(
+                                        points = data.sixMonthTrend,
+                                        modifier = Modifier.padding(18.dp)
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = onExportCsv,
+                                    enabled = data.monthTransactions.isNotEmpty(),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(50.dp)
+                                        .testTag("export_csv_button")
+                                ) {
+                                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Bagikan Laporan CSV Bulan Ini", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CategoryBreakdownCard(
+                                    breakdownType = breakdownType,
+                                    onBreakdownTypeChange = { breakdownType = it },
+                                    activeList = activeBreakdownList,
+                                    activeTotal = activeBreakdownTotal,
+                                    balanceHidden = data.balanceHidden
+                                )
+                                activeBreakdownList.forEach { item ->
+                                    BreakdownDetailRow(item = item, balanceHidden = data.balanceHidden)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    item {
+                        NetCashflowSummaryCard(data = data)
+                    }
 
-            // Export CSV Button
-            item {
-                OutlinedButton(
-                    onClick = onExportCsv,
-                    enabled = data.monthTransactions.isNotEmpty(),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp)
-                        .testTag("export_csv_button")
-                ) {
-                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Bagikan Laporan CSV Bulan Ini")
+                    // 6-Month Bar Chart
+                    item {
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = BorderStroke(1.dp, kasKu.cardBorder),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            SixMonthCashflowChart(
+                                points = data.sixMonthTrend,
+                                modifier = Modifier.padding(18.dp)
+                            )
+                        }
+                    }
+
+                    // Donut Breakdown
+                    item {
+                        CategoryBreakdownCard(
+                            breakdownType = breakdownType,
+                            onBreakdownTypeChange = { breakdownType = it },
+                            activeList = activeBreakdownList,
+                            activeTotal = activeBreakdownTotal,
+                            balanceHidden = data.balanceHidden
+                        )
+                    }
+
+                    // Detailed Category List
+                    items(activeBreakdownList, key = { "bd_${breakdownType}_${it.categoryId}" }) { item ->
+                        BreakdownDetailRow(item = item, balanceHidden = data.balanceHidden)
+                    }
+
+                    // Export CSV Button
+                    item {
+                        OutlinedButton(
+                            onClick = onExportCsv,
+                            enabled = data.monthTransactions.isNotEmpty(),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp)
+                                .testTag("export_csv_button")
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Bagikan Laporan CSV Bulan Ini", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
-            }
-        } else {
+            } else {
             // Budget Tab
             item {
                 val totalLimit = data.monthBudgets.sumOf { it.budget.limitAmount }
@@ -302,7 +257,7 @@ fun AnalyticsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "Total Anggaran Terpakai",
                                     style = MaterialTheme.typography.labelMedium,
@@ -311,7 +266,9 @@ fun AnalyticsScreen(
                                 Text(
                                     text = "${formatRupiah(totalSpent, masked = data.balanceHidden)} / ${formatRupiah(totalLimit, masked = data.balanceHidden)}",
                                     style = MoneyRowStyle.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                             Button(
@@ -361,6 +318,139 @@ fun AnalyticsScreen(
                         onClick = { onEditBudget(bp) }
                     )
                 }
+            }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NetCashflowSummaryCard(data: KasKuDashboardData) {
+    val kasKu = LocalKasKuColors.current
+    val net = data.monthIncome - data.monthExpense
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, kasKu.cardBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Arus Kas Bersih",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = formatRupiah(net, showSign = true, masked = data.balanceHidden),
+                        style = MoneyHeadlineStyle,
+                        color = if (net >= 0) kasKu.income else kasKu.expense,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = if (data.savingsRatePercent >= 0) kasKu.incomeSoft else kasKu.expenseSoft
+                ) {
+                    Text(
+                        text = "Tabung ${data.savingsRatePercent}%",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = if (data.savingsRatePercent >= 0) kasKu.income else kasKu.expense,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MetricBox(
+                    label = "Total Masuk",
+                    amount = data.monthIncome,
+                    color = kasKu.income,
+                    bg = kasKu.incomeSoft,
+                    masked = data.balanceHidden,
+                    modifier = Modifier.weight(1f)
+                )
+                MetricBox(
+                    label = "Total Keluar",
+                    amount = data.monthExpense,
+                    color = kasKu.expense,
+                    bg = kasKu.expenseSoft,
+                    masked = data.balanceHidden,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryBreakdownCard(
+    breakdownType: Int,
+    onBreakdownTypeChange: (Int) -> Unit,
+    activeList: List<CategoryBreakdown>,
+    activeTotal: Long,
+    balanceHidden: Boolean
+) {
+    val kasKu = LocalKasKuColors.current
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, kasKu.cardBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = "Distribusi Kategori",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SegmentedButton(
+                    selected = breakdownType == 0,
+                    onClick = { onBreakdownTypeChange(0) },
+                    shape = SegmentedButtonDefaults.itemShape(0, 2)
+                ) {
+                    Text(CategoryType.EXPENSE.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                SegmentedButton(
+                    selected = breakdownType == 1,
+                    onClick = { onBreakdownTypeChange(1) },
+                    shape = SegmentedButtonDefaults.itemShape(1, 2)
+                ) {
+                    Text(CategoryType.INCOME.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+
+            if (activeList.isEmpty()) {
+                Text(
+                    text = "Belum ada data ${if (breakdownType == 0) "pengeluaran" else "pemasukan"} pada bulan ini.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+            } else {
+                CategoryDonutChart(
+                    items = activeList,
+                    totalAmount = activeTotal,
+                    centerLabel = if (breakdownType == 0) "Keluar" else "Masuk",
+                    balanceHidden = balanceHidden
+                )
             }
         }
     }

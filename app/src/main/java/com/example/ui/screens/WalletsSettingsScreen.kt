@@ -68,12 +68,19 @@ fun WalletsSettingsScreen(
     onEditCategory: (Category) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onExportCsv: () -> Unit,
+    onImportBundledSpreadsheet: () -> Unit,
+    onPickCsvFile: () -> Unit,
+    onSyncSpreadsheetUrl: (String) -> Unit,
+    isBusy: Boolean,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val kasKu = LocalKasKuColors.current
     var showSignOutConfirm by remember { mutableStateOf(false) }
     var categoryTab by remember { mutableStateOf(CategoryType.EXPENSE) }
+    var sheetUrl by remember(data.profile?.spreadsheetUrl) {
+        mutableStateOf(data.profile?.spreadsheetUrl.orEmpty())
+    }
 
     val filteredCategories = remember(data.categories, categoryTab) {
         data.categories.filter { it.categoryType == categoryTab }
@@ -295,6 +302,82 @@ fun WalletsSettingsScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
+                }
+            }
+        }
+
+        // Spreadsheet Connection & Import Card
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, kasKu.cardBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "Database Spreadsheet KasKu",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Tempel link Google Sheets (akses: Siapa saja dengan link dapat melihat), link CSV/Apps Script CSV, atau pilih file CSV dengan format KasKu.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        value = sheetUrl,
+                        onValueChange = { sheetUrl = it.take(500) },
+                        label = { Text("Link Google Sheets / CSV") },
+                        placeholder = { Text("https://docs.google.com/spreadsheets/d/…") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("spreadsheet_url_input")
+                    )
+                    androidx.compose.material3.Button(
+                        onClick = { onSyncSpreadsheetUrl(sheetUrl) },
+                        enabled = !isBusy && sheetUrl.isNotBlank(),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .testTag("sync_spreadsheet_url_button")
+                    ) {
+                        Text(if (isBusy) "Menyinkronkan…" else "Sinkronkan dari Link")
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = onPickCsvFile,
+                            enabled = !isBusy,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("pick_csv_file_button")
+                        ) {
+                            Text("Pilih File CSV", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        OutlinedButton(
+                            onClick = onImportBundledSpreadsheet,
+                            enabled = !isBusy,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(48.dp)
+                                .testTag("import_bundled_csv_button")
+                        ) {
+                            Text("Data Bawaan", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }

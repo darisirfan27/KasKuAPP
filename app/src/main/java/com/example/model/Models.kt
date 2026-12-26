@@ -67,6 +67,7 @@ data class UserProfile(
     val themeMode: String = ThemeMode.SYSTEM.name,
     val balanceHidden: Boolean = false,
     val seededDefaults: Boolean = false,
+    val spreadsheetUrl: String? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
@@ -114,6 +115,7 @@ data class Transaction(
     val categoryId: String? = null,
     val categoryName: String = "",
     val note: String = "",
+    val recordedBy: String? = null,
     val transactionDateMillis: Long = 0L,
     val yearMonth: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null,

@@ -11,6 +11,7 @@
         "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"], "description": "App appearance preference." },
         "balanceHidden": { "type": "boolean", "description": "Whether total balance is masked in the UI." },
         "seededDefaults": { "type": "boolean", "description": "Whether default wallets and categories have been created." },
+        "spreadsheetUrl": { "type": "string", "description": "Optional Google Sheets URL or CSV export link (0..500 chars)." },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },
         "updatedAt": { "type": "string", "format": "date-time", "description": "Server last update timestamp (FieldValue.serverTimestamp())." }
       },
@@ -60,6 +61,7 @@
         "categoryId": { "type": "string", "description": "Optional category document ID for INCOME/EXPENSE." },
         "categoryName": { "type": "string", "description": "Denormalized category name." },
         "note": { "type": "string", "description": "Optional transaction memo (0..200 chars)." },
+        "recordedBy": { "type": "string", "description": "Optional email/label of person who recorded the transaction (0..150 chars)." },
         "transactionDateMillis": { "type": "integer", "description": "User-selected transaction date in epoch milliseconds." },
         "yearMonth": { "type": "string", "description": "Month key in YYYY-MM format." },
         "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp (FieldValue.serverTimestamp())." },

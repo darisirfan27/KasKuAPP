@@ -111,24 +111,45 @@ fun HeroBalanceCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp)
+                .padding(horizontal = 18.dp, vertical = 18.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Total Saldo Bersih",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.White.copy(alpha = 0.82f)
-                )
-                MonthSwitcherPill(
-                    yearMonth = selectedMonth,
-                    onPrev = onPrevMonth,
-                    onNext = onNextMonth,
-                    darkSurface = true
-                )
+            androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                if (maxWidth < 340.dp) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Total Saldo Bersih",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White.copy(alpha = 0.82f)
+                        )
+                        MonthSwitcherPill(
+                            yearMonth = selectedMonth,
+                            onPrev = onPrevMonth,
+                            onNext = onNextMonth,
+                            darkSurface = true
+                        )
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Total Saldo Bersih",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White.copy(alpha = 0.82f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        MonthSwitcherPill(
+                            yearMonth = selectedMonth,
+                            onPrev = onPrevMonth,
+                            onNext = onNextMonth,
+                            darkSurface = true
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -197,7 +218,7 @@ private fun HeroFlowBadge(
         modifier = modifier
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -223,7 +244,8 @@ private fun HeroFlowBadge(
                     text = label,
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.78f),
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = formatRupiah(amount, masked = masked),
@@ -345,6 +367,13 @@ fun TransactionItemCard(
         if (transaction.note.isNotBlank()) {
             append(" • ")
             append(transaction.note)
+        }
+        if (!transaction.recordedBy.isNullOrBlank()) {
+            val shortName = transaction.recordedBy.substringBefore("@").take(16)
+            if (shortName.isNotBlank()) {
+                append(" • ")
+                append(shortName)
+            }
         }
     }
 

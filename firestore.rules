@@ -48,6 +48,7 @@ service cloud.firestore {
              data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
              data.balanceHidden is bool &&
              data.seededDefaults is bool &&
+             (!('spreadsheetUrl' in data) || (data.spreadsheetUrl is string && data.spreadsheetUrl.size() <= 500)) &&
              isValidServerTimestamp(data.createdAt) &&
              isValidServerTimestamp(data.updatedAt);
     }
@@ -84,6 +85,7 @@ service cloud.firestore {
              (!('toWalletId' in data) || isValidId(data.toWalletId)) &&
              (!('toWalletName' in data) || (data.toWalletName is string && data.toWalletName.size() <= 60)) &&
              (!('categoryId' in data) || isValidId(data.categoryId)) &&
+             (!('recordedBy' in data) || (data.recordedBy is string && data.recordedBy.size() <= 150)) &&
              (data.type != 'TRANSFER' || ('toWalletId' in data && data.toWalletId != data.walletId)) &&
              isValidServerTimestamp(data.createdAt) &&
              isValidServerTimestamp(data.updatedAt);
@@ -106,7 +108,7 @@ service cloud.firestore {
       allow create: if isOwner(userId) &&
                        isValidId(userId) &&
                        incoming().keys().hasAll(['displayName', 'email', 'currency', 'themeMode', 'balanceHidden', 'seededDefaults', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['displayName', 'email', 'currency', 'themeMode', 'balanceHidden', 'seededDefaults', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['displayName', 'email', 'currency', 'themeMode', 'balanceHidden', 'seededDefaults', 'spreadsheetUrl', 'createdAt', 'updatedAt']) &&
                        isValidUserProfile(incoming());
 
       allow update: if isOwner(userId) &&
@@ -114,7 +116,7 @@ service cloud.firestore {
                        isValidUserProfile(incoming()) &&
                        incoming().createdAt == existing().createdAt &&
                        incoming().currency == existing().currency &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'themeMode', 'balanceHidden', 'seededDefaults', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'themeMode', 'balanceHidden', 'seededDefaults', 'spreadsheetUrl', 'updatedAt']);
 
       allow delete: if isOwner(userId) && isValidId(userId);
 
@@ -166,15 +168,15 @@ service cloud.firestore {
         allow create: if isOwner(userId) &&
                          isValidId(txId) &&
                          incoming().keys().hasAll(['type', 'amount', 'walletId', 'walletName', 'categoryName', 'note', 'transactionDateMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
-                         incoming().keys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'walletName', 'toWalletName', 'categoryId', 'categoryName', 'note', 'transactionDateMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'walletName', 'toWalletName', 'categoryId', 'categoryName', 'note', 'recordedBy', 'transactionDateMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
                          isValidTransaction(incoming());
 
         allow update: if isOwner(userId) &&
                          isValidId(txId) &&
                          isValidTransaction(incoming()) &&
                          incoming().createdAt == existing().createdAt &&
-                         incoming().keys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'walletName', 'toWalletName', 'categoryId', 'categoryName', 'note', 'transactionDateMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'walletName', 'toWalletName', 'categoryId', 'categoryName', 'note', 'transactionDateMillis', 'yearMonth', 'updatedAt']);
+                         incoming().keys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'walletName', 'toWalletName', 'categoryId', 'categoryName', 'note', 'recordedBy', 'transactionDateMillis', 'yearMonth', 'createdAt', 'updatedAt']) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['type', 'amount', 'walletId', 'toWalletId', 'walletName', 'toWalletName', 'categoryId', 'categoryName', 'note', 'recordedBy', 'transactionDateMillis', 'yearMonth', 'updatedAt']);
 
         allow delete: if isOwner(userId) && isValidId(txId);
       }

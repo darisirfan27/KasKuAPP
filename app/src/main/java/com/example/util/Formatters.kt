@@ -205,20 +205,24 @@ fun iconForKey(key: String): ImageVector = when (key) {
 }
 
 fun buildMonthlyCsvReport(yearMonth: String, transactions: List<Transaction>): String {
-    val header = "Tanggal,Tipe,Dompet,Dompet Tujuan,Kategori,Nominal (IDR),Catatan"
+    val header = "ID,Tipe,Nominal,ID Kategori,ID Dompet,ID Dompet Tujuan,Tanggal,Waktu,Catatan,Dibuat Pada,Diperbarui Pada,Dicatat Oleh"
     val dateFmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val timeFmt = SimpleDateFormat("HH:mm", Locale.US)
     val rows = transactions
         .sortedBy { it.transactionDateMillis }
         .map { tx ->
-            val date = dateFmt.format(Date(tx.transactionDateMillis))
+            val dt = Date(tx.transactionDateMillis)
+            val date = dateFmt.format(dt)
+            val time = timeFmt.format(dt)
+            val catId = if (tx.type == "TRANSFER") "transfer" else (tx.categoryId ?: "")
+            val toWallet = tx.toWalletId ?: ""
             val noteEscaped = "\"${tx.note.replace("\"", "\"\"")}\""
-            val walletEscaped = "\"${tx.walletName.replace("\"", "\"\"")}\""
-            val toWalletEscaped = "\"${(tx.toWalletName ?: "").replace("\"", "\"\"")}\""
-            val catEscaped = "\"${tx.categoryName.replace("\"", "\"\"")}\""
-            "$date,${tx.type},$walletEscaped,$toWalletEscaped,$catEscaped,${tx.amount},$noteEscaped"
+            val createdMs = tx.createdAt?.toDate()?.time ?: tx.transactionDateMillis
+            val updatedMs = tx.updatedAt?.toDate()?.time ?: createdMs
+            val recorder = tx.recordedBy ?: ""
+            "${tx.id},${tx.type.lowercase(Locale.US)},${tx.amount},$catId,${tx.walletId},$toWallet,$date,$time,$noteEscaped,$createdMs,$updatedMs,$recorder"
         }
     return buildString {
-        appendLine("Laporan KasKu - ${formatYearMonthLabel(yearMonth)}")
         appendLine(header)
         rows.forEach { appendLine(it) }
     }

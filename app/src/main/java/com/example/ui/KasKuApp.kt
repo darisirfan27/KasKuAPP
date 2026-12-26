@@ -166,6 +166,14 @@ private fun KasKuMainScreen(
     val isBusy by viewModel.isBusy.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val csvPickerLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.importSpreadsheetFromUri(context, uri)
+        }
+    }
+
     LaunchedEffect(viewModel) {
         viewModel.events.collect { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -330,7 +338,7 @@ private fun KasKuMainScreen(
                             val data = ui.data
                             val contentModifier = Modifier
                                 .fillMaxSize()
-                                .widthIn(max = 720.dp)
+                                .widthIn(max = 1080.dp)
 
                             when (currentTab) {
                                 KasKuTab.HOME -> HomeScreen(
@@ -362,6 +370,8 @@ private fun KasKuMainScreen(
                                         showTxSheet = true
                                     },
                                     onSeeAllTransactions = { currentTab = KasKuTab.TRANSACTIONS },
+                                    onImportBundledSpreadsheet = { viewModel.importBundledSpreadsheet(context) },
+                                    isBusy = isBusy,
                                     modifier = contentModifier
                                 )
 
@@ -430,6 +440,12 @@ private fun KasKuMainScreen(
                                         viewModel.setThemeMode(mode)
                                     },
                                     onExportCsv = ::shareCsv,
+                                    onImportBundledSpreadsheet = { viewModel.importBundledSpreadsheet(context) },
+                                    onPickCsvFile = {
+                                        csvPickerLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "*/*"))
+                                    },
+                                    onSyncSpreadsheetUrl = viewModel::syncSpreadsheetFromUrl,
+                                    isBusy = isBusy,
                                     onSignOut = {
                                         signOutUser(credentialManager, scope)
                                     },

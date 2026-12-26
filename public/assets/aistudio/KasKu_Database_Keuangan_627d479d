@@ -1,0 +1,31 @@
+ID,Tipe,Nominal,ID Kategori,ID Dompet,ID Dompet Tujuan,Tanggal,Waktu,Catatan,Dibuat Pada,Diperbarui Pada,Dicatat Oleh
+tx-1798012310301-t3qz1,expense,2500000,cat-hunian,wal-1798008080788-jfxr,,2026-12-23,14:51,Cicilan Rumah,1798012310301,1798023938816,daristresna08@gmail.com
+tx-1798023925230-mjzt4,expense,1000000,cat-lain-keluar,wal-1798008080788-jfxr,,2026-12-23,18:04,Mama,1798023925230,1798023925230,daristresna08@gmail.com
+tx-1798024046017-hf0me,expense,200000,cat-makan,wal-1798008080788-jfxr,,2026-12-23,18:06,COD Ajeng,1798024046017,1798024046017,daristresna08@gmail.com
+tx-1798024086665-2h3n0,expense,780000,cat-tagihan,wal-tabungan,,2026-12-23,18:07,Paylater,1798024086665,1798024086665,daristresna08@gmail.com
+tx-1798024237213-yy5h8,expense,14000,cat-transport,wal-tunai,,2026-12-22,18:09,Transum 22 Desember,1798024237213,1798091958531,darisirfan87@gmail.com
+tx-1798024286474-sike7,expense,16100,cat-lain-keluar,wal-ewallet,,2026-12-23,18:10,Google AI,1798024286474,1798024286474,daristresna08@gmail.com
+tx-1798024499881-xweiu,transfer,1103000,transfer,wal-tabungan,wal-1798024474817-qh86,2026-12-23,18:14,Utang Tabungan,1798024499881,1798024825108,daristresna08@gmail.com
+tx-1798027927683-gnqm1,income,16500,cat-lain-masuk,wal-ewallet,,2026-12-23,19:11,Transfer BRI,1798027927683,1798028269547,daristresna08@gmail.com
+tx-1798029566505-qh9u6,transfer,65000,transfer,wal-ewallet,wal-1798026858496-n18k,2026-12-23,19:39,Pegangan,1798029566505,1798029566505,daristresna08@gmail.com
+tx-1798029595886-smu17,expense,5000,cat-makan,wal-1798026858496-n18k,,2026-12-23,19:39,Susu Feya,1798029595886,1798029595886,daristresna08@gmail.com
+tx-1798082517371-71zv6,expense,25000,cat-ngopi,wal-ewallet,,2026-12-24,09:21,Kopi + Sosis FM,1798082517371,1798082517371,darisirfan87@gmail.com
+tx-1798082573412-1gwsq,expense,10000,cat-lain-keluar,wal-1798026858496-n18k,,2026-12-24,07:22,Pandu pinjem buat parkir,1798082573412,1798082573412,darisirfan87@gmail.com
+tx-1798091651342-iercn,expense,350000,cat-hunian,wal-1798008080788-jfxr,,2026-12-24,12:53,Penginapan Jakarta,1798091651342,1798091651342,daristresna08@gmail.com
+tx-1798091709802-2y6ak,expense,85000,cat-1798093927614-fyt7,wal-1798008080788-jfxr,,2026-12-24,12:54,Oli,1798091709802,1798093961996,darisirfan87@gmail.com
+tx-1798091726505-5zh8t,expense,27000,cat-ngopi,wal-1798008080788-jfxr,,2026-12-24,12:55,Jajan Sabena,1798091726505,1798091726505,daristresna08@gmail.com
+tx-1798091768138-tbu8s,expense,65000,cat-ngopi,wal-1798008080788-jfxr,,2026-12-24,12:55,Kopi Sachet,1798091768138,1798091768138,daristresna08@gmail.com
+tx-1798091890763-tyjw0,expense,10000,cat-transport,wal-ewallet,,2026-12-24,10:55,Parkir,1798091890763,1798091890763,darisirfan87@gmail.com
+tx-1798091941151-mdukj,expense,7000,cat-transport,wal-tunai,,2026-12-23,16:58,Transum berangkat shift 3,1798091941151,1798091941151,darisirfan87@gmail.com
+tx-1798098676876-zj6dp,expense,4000,cat-transport,wal-tunai,,2026-12-24,10:00,Transum KRL Sudirman — Cibitung,1798098676876,1798098676876,darisirfan87@gmail.com
+tx-1798106074302-9c5ky,expense,4000,cat-transport,wal-tunai,,2026-12-24,16:54,Transum KRL Cibitung — Sudirman,1798106074302,1798106074302,darisirfan87@gmail.com
+tx-1798166892776-y3awx,expense,10000,cat-transport,wal-ewallet,,2026-12-25,09:30,Parkir,1798166892776,1798166892776,darisirfan87@gmail.com
+tx-1798166941960-ydub6,expense,4000,cat-transport,wal-tunai,,2026-12-25,08:45,Transum KRL Sudirman — Cibitung,1798166941960,1798166941960,darisirfan87@gmail.com
+tx-1798185119487-d4rw4,expense,20000,cat-lain-keluar,wal-ewallet,,2026-12-25,09:30,Cuci steam motor,1798185119487,1798200171915,darisirfan87@gmail.com
+tx-1798185194656-3yinq,expense,5000,cat-1798093927614-fyt7,wal-ewallet,,2026-12-25,13:30,Tissue,1798185194656,1798185194656,darisirfan87@gmail.com
+tx-1798189845174-7ju5h,expense,172000,cat-makan,wal-tabungan,,2026-12-25,15:00,Seafood bangDjaloe,1798189845174,1798189845174,darisirfan87@gmail.com
+tx-1798199903613-23wht,expense,100700,cat-ngopi,wal-tabungan,,2026-12-25,18:57,Kopiyyyy Nongkiy,1798199903613,1798200016687,daristresna08@gmail.com
+tx-1798241593667-9ucao,expense,36000,cat-transport,wal-ewallet,,2026-12-26,06:00,Isi bensin,1798241593667,1798241593667,darisirfan87@gmail.com
+tx-1798241643615-eprko,expense,10000,cat-transport,wal-1798026858496-n18k,,2026-12-25,10:00,Isi angin ban,1798241643615,1798241643615,darisirfan87@gmail.com
+tx-1798241681727-rb0qd,expense,5000,cat-ngopi,wal-1798026858496-n18k,,2026-12-25,22:00,Bakso ikan,1798241681727,1798241681727,darisirfan87@gmail.com
+tx-1798241760649-vlu9b,expense,3000,cat-transport,wal-1798026858496-n18k,,2026-12-25,19:30,Parkir,1798241760649,1798241760649,darisirfan87@gmail.com
